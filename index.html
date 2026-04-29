@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Light Mobile Banking</title>
+    <style>
+        :root {
+            /* Light blue theme */
+            --bg-top: #e0f2fe;
+            --bg-bottom: #bae6fd;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            --track-color: #94a3b8;
+            --thumb-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: pan-y; /* Дозволяє скрол вниз, але блокує зум/свайп сторінки */
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px; /* Обмеження для імітації екрану телефону на ПК */
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Push Notification */
+        #notification {
+            position: absolute;
+            top: -100px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            padding: 15px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        #notification.show { transform: translateY(120px); }
+        .bank-icon { 
+            width: 36px; height: 36px; 
+            background: #0ea5e9; border-radius: 10px; 
+            display: flex; align-items: center; justify-content: center; 
+            color: white; font-weight: bold; font-size: 11px; 
+        }
+
+        /* 3D Carousel Section */
+        .carousel-wrapper {
+            width: 100%;
+            height: 240px;
+            perspective: 1000px;
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .carousel-3d {
+            width: 280px;
+            height: 170px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .bank-card {
+            position: absolute;
+            width: 280px;
+            height: 170px;
+            border-radius: 16px;
+            padding: 16px;
+            backface-visibility: hidden;
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--card-shadow);
+            color: white;
+            text-shadow: 0px 1px 3px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Різні картинки для карток */
+        .card-1 { 
+            transform: rotateY(0deg) translateZ(170px); 
+            background-image: url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=600&q=80'); 
+        }
+        .card-2 { 
+            transform: rotateY(120deg) translateZ(170px); 
+            background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=600&q=80'); 
+        }
+        .card-3 { 
+            transform: rotateY(240deg) translateZ(170px); 
+            background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'); 
+        }
+
+        /* Card Typography inside */
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .card-brand { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
+        .card-bal-wrapper { text-align: right; line-height: 1.1; }
+        .card-bal-label { font-size: 12px; font-weight: 400; opacity: 0.9; }
+        .card-bal-amount { font-size: 28px; font-weight: 500; }
+        
+        .card-middle { font-size: 18px; font-weight: 500; letter-spacing: 1.5px; margin-top: 10px; }
+        
+        .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; opacity: 0.9; }
+        .card-info-block { display: flex; flex-direction: column; gap: 2px; }
+        .card-info-val { font-size: 12px; font-weight: 600; }
+        
+        /* Mastercard Logo */
+        .mc-logo {
+            width: 40px;
+            height: 24px;
+            position: relative;
+            display: flex;
+        }
+        .mc-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            position: absolute;
+            opacity: 0.8;
+        }
+        .mc-red { background: #eb001b; left: 0; z-index: 2; }
+        .mc-yellow { background: #f79e1b; right: 0; z-index: 1; }
+
+        /* Controls */
+        .controls-wrapper {
+            margin-top: 30px;
+            flex: 1;
+        }
+        .control-group {
+            margin-bottom: 25px;
+        }
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+        .control-label {
+            font-size: 16px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .control-value {
+            font-size: 36px;
+            font-weight: 400;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus { outline: none; }
+        
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 16px;
+            cursor: pointer;
+            background: rgba(15, 23, 42, 0.1);
+            border-radius: 10px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 34px;
+            width: 34px;
+            border-radius: 50%;
+            background: var(--thumb-color);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -9px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Confirm Toggle */
+        .action-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .confirm-toggle {
+            width: 130px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 25px;
+            padding: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .confirm-toggle.active {
+            background: #22c55e; /* Green */
+        }
+        .toggle-thumb {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .confirm-toggle.active .toggle-thumb {
+            transform: translateX(80px);
+        }
+        .check-mark {
+            color: #94a3b8;
+            font-size: 18px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .confirm-toggle.active .check-mark {
+            color: #22c55e;
+        }
+
+        /* Інструкція для свайпу */
+        .swipe-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: -10px;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="notification">
+        <div class="bank-icon">ADS</div>
+        <div style="flex:1">
+            <b style="font-size: 14px; color: #0f172a;">Transfer Successful</b>
+            <p id="notif-text" style="font-size: 13px; color: #475569; margin-top:2px;">Amount added: $0</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        
+        <div class="carousel-wrapper" id="carouselWrapper">
+            <div class="carousel-3d" id="carousel">
+                
+                <div class="bank-card card-1">
+                    <div class="card-top">
+                        <span class="card-brand">ADSBank</span>
+                        <div class="card-bal-wrapper">
+                            <div class="card-bal-label">balance</div>
+                            <div class="card-bal-amount balance-val">-300</div>
+                        </div>
+                    </div>
+                    <div class="card-middle">2345 1222 **** 0957</div>
+                    <div class="card-bottom">
+                        <div class="card-info-block">
+                            <span>Card Holder Name</span>
+                            <span class="card-info-val">Mike R</span>
+                        </div>
+                        <div class="card-info-block">
+                            <span>Expired Date</span>
+                            <span class="card-info-val">1*/2*</span>
+                        </div>
+                        <div class="mc-logo">
+                            <div class="mc-circle mc-red"></div>
+                            <div class="mc-circle mc-yellow"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bank-card card-2">
+                    <div class="card-top">
+                        <span class="card-brand">ADSBank</span>
+                        <div class="card-bal-wrapper">
+                            <div class="card-bal-label">balance</div>
+                            <div class="card-bal-amount balance-val">-300</div>
+                        </div>
+                    </div>
+                    <div class="card-middle">2345 1222 **** 0957</div>
+                    <div class="card-bottom">
+                        <div class="card-info-block">
+                            <span>Card Holder Name</span>
+                            <span class="card-info-val">Mike R</span>
+                        </div>
+                        <div class="card-info-block">
+                            <span>Expired Date</span>
+                            <span class="card-info-val">1*/2*</span>
+                        </div>
+                        <div class="mc-logo">
+                            <div class="mc-circle mc-red"></div>
+                            <div class="mc-circle mc-yellow"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bank-card card-3">
+                    <div class="card-top">
+                        <span class="card-brand">ADSBank</span>
+                        <div class="card-bal-wrapper">
+                            <div class="card-bal-label">balance</div>
+                            <div class="card-bal-amount balance-val">-300</div>
+                        </div>
+                    </div>
+                    <div class="card-middle">2345 1222 **** 0957</div>
+                    <div class="card-bottom">
+                        <div class="card-info-block">
+                            <span>Card Holder Name</span>
+                            <span class="card-info-val">Mike R</span>
+                        </div>
+                        <div class="card-info-block">
+                            <span>Expired Date</span>
+                            <span class="card-info-val">1*/2*</span>
+                        </div>
+                        <div class="mc-logo">
+                            <div class="mc-circle mc-red"></div>
+                            <div class="mc-circle mc-yellow"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="swipe-hint">← Swipe cards to rotate →</div>
+
+        <div class="controls-wrapper">
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Amount</span>
+                    <span class="control-value" id="amountDisp">0</span>
+                </div>
+                <input type="range" id="amountSlider" min="0" max="10000" value="0" step="100">
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Term (months)</span>
+                    <span class="control-value" id="termDisp">4</span>
+                </div>
+                <input type="range" id="termSlider" min="4" max="24" value="4">
+            </div>
+        </div>
+
+        <div class="action-area">
+            <div class="confirm-toggle" id="toggleBtn" onclick="confirmAction()">
+                <div class="toggle-thumb">
+                    <span class="check-mark">✓</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // -- UI Elements --
+        const amountSlider = document.getElementById('amountSlider');
+        const termSlider = document.getElementById('termSlider');
+        const amountDisp = document.getElementById('amountDisp');
+        const termDisp = document.getElementById('termDisp');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const notification = document.getElementById('notification');
+        const notifText = document.getElementById('notif-text');
+        const balanceElements = document.querySelectorAll('.balance-val');
+
+        // -- Sliders Logic --
+        amountSlider.addEventListener('input', (e) => {
+            amountDisp.innerText = Number(e.target.value).toLocaleString();
+            resetToggle();
+        });
+
+        termSlider.addEventListener('input', (e) => {
+            termDisp.innerText = e.target.value;
+            resetToggle();
+        });
+
+        function resetToggle() {
+            toggleBtn.classList.remove('active');
+            notification.classList.remove('show');
+        }
+
+        // -- Confirm & Notification Logic --
+        function confirmAction() {
+            if (toggleBtn.classList.contains('active')) return;
+
+            const amount = parseInt(amountSlider.value);
+            if (amount <= 0) return;
+
+            toggleBtn.classList.add('active');
+
+            // Затримка для анімації нарахування
+            setTimeout(() => {
+                const currentBalance = -300;
+                const newBalance = currentBalance + amount;
+                
+                // Оновлюємо баланс на всіх картках
+                balanceElements.forEach(el => {
+                    el.innerText = newBalance.toLocaleString();
+                });
+
+                // Показуємо пуш-сповіщення
+                notifText.innerText = `Amount added: $${amount.toLocaleString()}`;
+                notification.classList.add('show');
+
+                // Ховаємо сповіщення через 3 секунди
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+
+            }, 300);
+        }
+
+        // -- Swipe Logic for 3D Carousel --
+        const carouselWrapper = document.getElementById('carouselWrapper');
+        const carousel = document.getElementById('carousel');
+        let currentRotation = 0;
+        let startX = 0;
+        let isDragging = false;
+
+        carouselWrapper.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+        }, { passive: true });
+
+        carouselWrapper.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            // Можна додати слідкування за пальцем в реальному часі, 
+            // але для простоти обробляємо тільки touchend
+        }, { passive: true });
+
+        carouselWrapper.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const endX = e.changedTouches[0].clientX;
+            const diffX = startX - endX;
+
+            // Поріг свайпу (мінімальна відстань в пікселях)
+            if (Math.abs(diffX) > 40) {
+                if (diffX > 0) {
+                    // Свайп вліво (наступна картка)
+                    currentRotation -= 120;
+                } else {
+                    // Свайп вправо (попередня картка)
+                    currentRotation += 120;
+                }
+                carousel.style.transform = `rotateY(${currentRotation}deg)`;
+                resetToggle();
+            }
+        });
+
+        // Додатково: підтримка миші для тестування на ПК
+        carouselWrapper.addEventListener('mousedown', (e) => {
+            startX = e.clientX;
+            isDragging = true;
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            const endX = e.clientX;
+            const diffX = startX - endX;
+
+            if (Math.abs(diffX) > 40) {
+                if (diffX > 0) currentRotation -= 120;
+                else currentRotation += 120;
+                carousel.style.transform = `rotateY(${currentRotation}deg)`;
+                resetToggle();
+            }
+        });
+
+    </script>
+</body>
+</html>
