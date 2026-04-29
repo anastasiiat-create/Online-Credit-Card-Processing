@@ -6,13 +6,11 @@
     <title>Light Mobile Banking</title>
     <style>
         :root {
-            /* Light blue theme */
             --bg-top: #e0f2fe;
             --bg-bottom: #bae6fd;
             --text-main: #0f172a;
             --text-secondary: #475569;
             --card-shadow: 0 15px 35px rgba(0,0,0,0.2);
-            --track-color: #94a3b8;
             --thumb-color: #ffffff;
         }
 
@@ -44,71 +42,53 @@
             position: relative;
         }
 
-        /* Push Notification (iOS Style) */
+        /* Push Notification */
         #notification {
             position: absolute;
-            top: -100px;
+            top: -120px;
             left: 15px;
             right: 15px;
-            background: #ffffff; /* Непрозорий фон */
+            background: #ffffff;
             color: #000000;
-            padding: 16px;
-            border-radius: 20px;
+            padding: 18px;
+            border-radius: 24px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            gap: 6px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 1000;
         }
-        #notification.show { transform: translateY(110px); }
+        #notification.show { transform: translateY(135px); }
         
-        .notif-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .notif-header { display: flex; align-items: center; gap: 10px; }
         .notif-logo {
-            width: 18px;
-            height: 18px;
-            background: #000;
-            border-radius: 4px;
-            position: relative;
-            overflow: hidden;
+            width: 20px; height: 20px; background: #000; border-radius: 5px;
+            position: relative; overflow: hidden;
         }
-        /* Імітація логотипу банку зі скріна */
         .notif-logo::after {
-            content: ""; position: absolute;
-            bottom: -5px; left: -5px;
-            width: 15px; height: 15px;
-            background: #fff; border-radius: 50%;
+            content: ""; position: absolute; bottom: -6px; left: -6px;
+            width: 18px; height: 18px; background: #fff; border-radius: 50%;
         }
-        .notif-title {
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #111;
-        }
-        .notif-body {
-            font-size: 15px;
-            color: #333;
-            line-height: 1.4;
-        }
+        .notif-title { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; color: #000; }
+        .notif-body { font-size: 15px; color: #333; }
+        
+        /* Дуже жирна сума без значка валюти */
         .notif-amount-bold {
-            font-weight: 900; /* Жирніша сума */
+            font-weight: 900;
+            font-size: 17px;
             color: #000;
         }
 
-        /* 3D Carousel Section */
+        /* 3D Carousel */
         .carousel-wrapper {
             width: 100%;
             height: 240px;
-            perspective: 1000px;
+            perspective: 1200px;
             margin-top: 40px;
             display: flex;
             justify-content: center;
             align-items: center;
-            position: relative;
             z-index: 10;
         }
 
@@ -117,175 +97,79 @@
             height: 170px;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
         }
 
         .bank-card {
             position: absolute;
             width: 280px;
             height: 170px;
-            border-radius: 16px;
-            padding: 16px;
+            border-radius: 20px;
+            padding: 18px;
             backface-visibility: hidden;
             background-size: cover;
             background-position: center;
             box-shadow: var(--card-shadow);
             color: white;
-            text-shadow: 0px 1px 3px rgba(0,0,0,0.8);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: border 0.3s ease, transform 0.3s ease;
         }
 
-        .card-1 { 
-            transform: rotateY(0deg) translateZ(170px); 
-            background-image: url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=600&q=80'); 
-        }
-        .card-2 { 
-            transform: rotateY(120deg) translateZ(170px); 
-            background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=600&q=80'); 
-        }
-        .card-3 { 
-            transform: rotateY(240deg) translateZ(170px); 
-            background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'); 
+        /* Виділення обраної картки */
+        .bank-card.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.6), var(--card-shadow);
         }
 
-        /* Card Typography inside */
-        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
-        .card-brand { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
-        .card-bal-wrapper { text-align: right; line-height: 1.1; }
-        .card-bal-label { font-size: 12px; font-weight: 400; opacity: 0.9; }
-        .card-bal-amount { font-size: 28px; font-weight: 500; }
+        .card-1 { transform: rotateY(0deg) translateZ(180px); background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600'); }
+        .card-2 { transform: rotateY(120deg) translateZ(180px); background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=600'); }
+        .card-3 { transform: rotateY(240deg) translateZ(180px); background-image: url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=600'); }
+
+        .card-top { display: flex; justify-content: space-between; }
+        .card-bal-amount { font-size: 28px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .card-middle { font-size: 18px; letter-spacing: 2px; margin-top: 10px; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
         
-        .card-middle { font-size: 18px; font-weight: 500; letter-spacing: 1.5px; margin-top: 10px; }
-        
-        .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; opacity: 0.9; }
-        .card-info-block { display: flex; flex-direction: column; gap: 2px; }
-        .card-info-val { font-size: 12px; font-weight: 600; }
-        
-        /* Mastercard Logo */
-        .mc-logo {
-            width: 40px;
-            height: 24px;
-            position: relative;
-            display: flex;
-        }
-        .mc-circle {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            position: absolute;
-            opacity: 0.8;
-        }
+        .mc-logo { width: 42px; height: 26px; position: relative; display: flex; }
+        .mc-circle { width: 26px; height: 26px; border-radius: 50%; position: absolute; }
         .mc-red { background: #eb001b; left: 0; z-index: 2; }
         .mc-yellow { background: #f79e1b; right: 0; z-index: 1; }
 
         /* Controls */
-        .controls-wrapper {
-            margin-top: 30px;
-            flex: 1;
-        }
-        .control-group {
-            margin-bottom: 25px;
-        }
-        .control-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 12px;
-        }
-        .control-label {
-            font-size: 16px;
-            color: var(--text-main);
-            font-weight: 500;
-        }
-        .control-value {
-            font-size: 36px;
-            font-weight: 400;
-            color: var(--text-main);
-            line-height: 1;
-        }
+        .controls-wrapper { margin-top: 30px; flex: 1; }
+        .control-group { margin-bottom: 25px; }
+        .control-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .control-label { font-size: 16px; font-weight: 600; color: var(--text-main); }
+        .control-value { font-size: 38px; font-weight: 400; color: var(--text-main); }
 
-        /* Custom Range Slider */
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-        }
-        input[type=range]:focus { outline: none; }
-        
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 16px;
-            cursor: pointer;
-            background: rgba(15, 23, 42, 0.1);
-            border-radius: 10px;
-        }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 14px; background: rgba(0,0,0,0.08); border-radius: 10px; }
         input[type=range]::-webkit-slider-thumb {
-            height: 34px;
-            width: 34px;
-            border-radius: 50%;
-            background: var(--thumb-color);
-            cursor: pointer;
-            -webkit-appearance: none;
-            margin-top: -9px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            height: 32px; width: 32px; border-radius: 50%; background: #fff;
+            -webkit-appearance: none; margin-top: -9px; box-shadow: 0 3px 8px rgba(0,0,0,0.15);
         }
 
-        /* Confirm Toggle */
-        .action-area {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 30px;
-        }
+        /* Toggle */
+        .action-area { display: flex; justify-content: center; margin-bottom: 40px; }
         .confirm-toggle {
-            width: 130px;
-            height: 50px;
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 25px;
-            padding: 5px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            transition: all 0.3s ease;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            width: 130px; height: 54px; background: rgba(255, 255, 255, 0.5);
+            border-radius: 30px; padding: 6px; cursor: pointer; display: flex; align-items: center; transition: 0.3s;
         }
-        .confirm-toggle.active {
-            background: #22c55e;
-        }
+        .confirm-toggle.active { background: #22c55e; }
         .toggle-thumb {
-            width: 40px;
-            height: 40px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 42px; height: 42px; background: white; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
             transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
-        .confirm-toggle.active .toggle-thumb {
-            transform: translateX(80px);
-        }
-        .check-mark {
-            color: #94a3b8;
-            font-size: 18px;
-            font-weight: bold;
-            transition: color 0.3s;
-        }
-        .confirm-toggle.active .check-mark {
-            color: #22c55e;
-        }
+        .confirm-toggle.active .toggle-thumb { transform: translateX(76px); }
+        .check-mark { color: #cbd5e1; font-size: 20px; }
+        .confirm-toggle.active .check-mark { color: #22c55e; }
 
-        .swipe-hint {
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: -10px;
-            margin-bottom: 20px;
-            opacity: 0.7;
-        }
-
+        .swipe-hint { text-align: center; font-size: 11px; color: var(--text-secondary); margin-top: -15px; margin-bottom: 25px; opacity: 0.6; }
     </style>
 </head>
 <body>
@@ -304,84 +188,54 @@
         
         <div class="carousel-wrapper" id="carouselWrapper">
             <div class="carousel-3d" id="carousel">
-                <div class="bank-card card-1">
+                <div class="bank-card card-1 selected" onclick="selectCard(this)">
                     <div class="card-top">
-                        <span class="card-brand">ADSBank</span>
-                        <div class="card-bal-wrapper">
-                            <div class="card-bal-label">balance</div>
-                            <div class="card-bal-amount balance-val">-300</div>
+                        <span>ADSBank</span>
+                        <div style="text-align:right">
+                            <div style="font-size:10px; opacity:0.8">balance</div>
+                            <div class="balance-val card-bal-amount">-300</div>
                         </div>
                     </div>
                     <div class="card-middle">2345 1222 **** 0957</div>
-                    <div class="card-bottom">
-                        <div class="card-info-block">
-                            <span>Card Holder Name</span>
-                            <span class="card-info-val">Mike R</span>
-                        </div>
-                        <div class="card-info-block">
-                            <span>Expired Date</span>
-                            <span class="card-info-val">1*/2*</span>
-                        </div>
-                        <div class="mc-logo">
-                            <div class="mc-circle mc-red"></div>
-                            <div class="mc-circle mc-yellow"></div>
-                        </div>
+                    <div class="card-top" style="align-items: flex-end; font-size: 10px;">
+                        <div>Mike R</div>
+                        <div class="mc-logo"><div class="mc-circle mc-red"></div><div class="mc-circle mc-yellow"></div></div>
                     </div>
                 </div>
 
-                <div class="bank-card card-2">
+                <div class="bank-card card-2" onclick="selectCard(this)">
                     <div class="card-top">
-                        <span class="card-brand">ADSBank</span>
-                        <div class="card-bal-wrapper">
-                            <div class="card-bal-label">balance</div>
-                            <div class="card-bal-amount balance-val">-300</div>
+                        <span>ADSBank</span>
+                        <div style="text-align:right">
+                            <div style="font-size:10px; opacity:0.8">balance</div>
+                            <div class="balance-val card-bal-amount">-300</div>
                         </div>
                     </div>
                     <div class="card-middle">2345 1222 **** 0957</div>
-                    <div class="card-bottom">
-                        <div class="card-info-block">
-                            <span>Card Holder Name</span>
-                            <span class="card-info-val">Mike R</span>
-                        </div>
-                        <div class="card-info-block">
-                            <span>Expired Date</span>
-                            <span class="card-info-val">1*/2*</span>
-                        </div>
-                        <div class="mc-logo">
-                            <div class="mc-circle mc-red"></div>
-                            <div class="mc-circle mc-yellow"></div>
-                        </div>
+                    <div class="card-top" style="align-items: flex-end; font-size: 10px;">
+                        <div>Mike R</div>
+                        <div class="mc-logo"><div class="mc-circle mc-red"></div><div class="mc-circle mc-yellow"></div></div>
                     </div>
                 </div>
 
-                <div class="bank-card card-3">
+                <div class="bank-card card-3" onclick="selectCard(this)">
                     <div class="card-top">
-                        <span class="card-brand">ADSBank</span>
-                        <div class="card-bal-wrapper">
-                            <div class="card-bal-label">balance</div>
-                            <div class="card-bal-amount balance-val">-300</div>
+                        <span>ADSBank</span>
+                        <div style="text-align:right">
+                            <div style="font-size:10px; opacity:0.8">balance</div>
+                            <div class="balance-val card-bal-amount">-300</div>
                         </div>
                     </div>
                     <div class="card-middle">2345 1222 **** 0957</div>
-                    <div class="card-bottom">
-                        <div class="card-info-block">
-                            <span>Card Holder Name</span>
-                            <span class="card-info-val">Mike R</span>
-                        </div>
-                        <div class="card-info-block">
-                            <span>Expired Date</span>
-                            <span class="card-info-val">1*/2*</span>
-                        </div>
-                        <div class="mc-logo">
-                            <div class="mc-circle mc-red"></div>
-                            <div class="mc-circle mc-yellow"></div>
-                        </div>
+                    <div class="card-top" style="align-items: flex-end; font-size: 10px;">
+                        <div>Mike R</div>
+                        <div class="mc-logo"><div class="mc-circle mc-red"></div><div class="mc-circle mc-yellow"></div></div>
                     </div>
                 </div>
             </div>
         </div>
         
-        <div class="swipe-hint">← Swipe cards to rotate →</div>
+        <div class="swipe-hint">Swipe to rotate • Tap to select</div>
 
         <div class="controls-wrapper">
             <div class="control-group">
@@ -408,121 +262,88 @@
                 </div>
             </div>
         </div>
-
     </div>
 
     <script>
-        // -- UI Elements --
         const amountSlider = document.getElementById('amountSlider');
-        const termSlider = document.getElementById('termSlider');
         const amountDisp = document.getElementById('amountDisp');
+        const termSlider = document.getElementById('termSlider');
         const termDisp = document.getElementById('termDisp');
         const toggleBtn = document.getElementById('toggleBtn');
         const notification = document.getElementById('notification');
         const notifAmountText = document.getElementById('notif-amount');
         const balanceElements = document.querySelectorAll('.balance-val');
+        const carousel = document.getElementById('carousel');
 
-        // -- Sliders Logic --
-        amountSlider.addEventListener('input', (e) => {
+        // Selection Logic
+        function selectCard(el) {
+            document.querySelectorAll('.bank-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            resetUI();
+        }
+
+        // Slider Updates
+        amountSlider.oninput = (e) => {
             amountDisp.innerText = Number(e.target.value).toLocaleString();
-            resetToggle();
-        });
-
-        termSlider.addEventListener('input', (e) => {
+            resetUI();
+        };
+        termSlider.oninput = (e) => {
             termDisp.innerText = e.target.value;
-            resetToggle();
-        });
+            resetUI();
+        };
 
-        function resetToggle() {
+        function resetUI() {
             toggleBtn.classList.remove('active');
             notification.classList.remove('show');
         }
 
-        // -- Confirm & Notification Logic --
+        // Action & Notification
         function confirmAction() {
             if (toggleBtn.classList.contains('active')) return;
-
             const amount = parseInt(amountSlider.value);
             if (amount <= 0) return;
 
             toggleBtn.classList.add('active');
 
-            // Затримка для анімації нарахування
             setTimeout(() => {
-                const currentBalance = -300;
-                const newBalance = currentBalance + amount;
-                
-                // Оновлюємо баланс на всіх картках
-                balanceElements.forEach(el => {
-                    el.innerText = newBalance.toLocaleString();
-                });
+                const newBalance = -300 + amount;
+                balanceElements.forEach(el => el.innerText = newBalance.toLocaleString());
 
-                // Показуємо пуш-сповіщення
                 notifAmountText.innerText = amount.toLocaleString();
                 notification.classList.add('show');
 
-                // Ховаємо сповіщення рівно через 1 секунду
+                // Notification stays for exactly 1 second as requested
                 setTimeout(() => {
                     notification.classList.remove('show');
                 }, 1000);
-
             }, 300);
         }
 
-        // -- Swipe Logic for 3D Carousel --
-        const carouselWrapper = document.getElementById('carouselWrapper');
-        const carousel = document.getElementById('carousel');
+        // Swipe 3D Logic
         let currentRotation = 0;
         let startX = 0;
-        let isDragging = false;
+        const wrapper = document.getElementById('carouselWrapper');
 
-        carouselWrapper.addEventListener('touchstart', (e) => {
-            startX = e.touches[0].clientX;
-            isDragging = true;
-        }, { passive: true });
-
-        carouselWrapper.addEventListener('touchmove', (e) => {
-            if (!isDragging) return;
-        }, { passive: true });
-
-        carouselWrapper.addEventListener('touchend', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            
-            const endX = e.changedTouches[0].clientX;
-            const diffX = startX - endX;
-
-            if (Math.abs(diffX) > 40) {
-                if (diffX > 0) {
-                    currentRotation -= 120;
-                } else {
-                    currentRotation += 120;
-                }
+        wrapper.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+        wrapper.addEventListener('touchend', e => {
+            const diff = startX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 50) {
+                currentRotation += diff > 0 ? -120 : 120;
                 carousel.style.transform = `rotateY(${currentRotation}deg)`;
-                resetToggle();
+                resetUI();
             }
         });
 
-        // Підтримка миші
-        carouselWrapper.addEventListener('mousedown', (e) => {
-            startX = e.clientX;
-            isDragging = true;
-        });
-
-        window.addEventListener('mouseup', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            const endX = e.clientX;
-            const diffX = startX - endX;
-
-            if (Math.abs(diffX) > 40) {
-                if (diffX > 0) currentRotation -= 120;
-                else currentRotation += 120;
+        // Mouse Support for Testing
+        wrapper.addEventListener('mousedown', e => startX = e.clientX);
+        wrapper.addEventListener('mouseup', e => {
+            const diff = startX - e.clientX;
+            if (Math.abs(diff) > 50) {
+                currentRotation += diff > 0 ? -120 : 120;
                 carousel.style.transform = `rotateY(${currentRotation}deg)`;
-                resetToggle();
+                resetUI();
             }
         });
-
     </script>
 </body>
 </html>
