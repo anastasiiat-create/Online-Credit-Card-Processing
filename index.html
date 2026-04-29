@@ -31,12 +31,12 @@
             justify-content: center;
             height: 100vh;
             overflow: hidden;
-            touch-action: pan-y; /* Дозволяє скрол вниз, але блокує зум/свайп сторінки */
+            touch-action: pan-y; 
         }
 
         .app-container {
             width: 100%;
-            max-width: 400px; /* Обмеження для імітації екрану телефону на ПК */
+            max-width: 400px; 
             height: 100%;
             padding: 20px;
             display: flex;
@@ -44,30 +44,59 @@
             position: relative;
         }
 
-        /* Push Notification */
+        /* Push Notification (iOS Style) */
         #notification {
             position: absolute;
             top: -100px;
-            left: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.95);
-            color: #0f172a;
-            padding: 15px;
-            border-radius: 16px;
+            left: 15px;
+            right: 15px;
+            background: #ffffff; /* Непрозорий фон */
+            color: #000000;
+            padding: 16px;
+            border-radius: 20px;
             display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 1000;
-            backdrop-filter: blur(10px);
         }
-        #notification.show { transform: translateY(120px); }
-        .bank-icon { 
-            width: 36px; height: 36px; 
-            background: #0ea5e9; border-radius: 10px; 
-            display: flex; align-items: center; justify-content: center; 
-            color: white; font-weight: bold; font-size: 11px; 
+        #notification.show { transform: translateY(110px); }
+        
+        .notif-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .notif-logo {
+            width: 18px;
+            height: 18px;
+            background: #000;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Імітація логотипу банку зі скріна */
+        .notif-logo::after {
+            content: ""; position: absolute;
+            bottom: -5px; left: -5px;
+            width: 15px; height: 15px;
+            background: #fff; border-radius: 50%;
+        }
+        .notif-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #111;
+        }
+        .notif-body {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .notif-amount-bold {
+            font-weight: 900; /* Жирніша сума */
+            color: #000;
         }
 
         /* 3D Carousel Section */
@@ -108,7 +137,6 @@
             justify-content: space-between;
         }
 
-        /* Різні картинки для карток */
         .card-1 { 
             transform: rotateY(0deg) translateZ(170px); 
             background-image: url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=600&q=80'); 
@@ -223,7 +251,7 @@
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
         }
         .confirm-toggle.active {
-            background: #22c55e; /* Green */
+            background: #22c55e;
         }
         .toggle-thumb {
             width: 40px;
@@ -249,7 +277,6 @@
             color: #22c55e;
         }
 
-        /* Інструкція для свайпу */
         .swipe-hint {
             text-align: center;
             font-size: 12px;
@@ -264,10 +291,12 @@
 <body>
 
     <div id="notification">
-        <div class="bank-icon">ADS</div>
-        <div style="flex:1">
-            <b style="font-size: 14px; color: #0f172a;">Transfer Successful</b>
-            <p id="notif-text" style="font-size: 13px; color: #475569; margin-top:2px;">Amount added: $0</p>
+        <div class="notif-header">
+            <div class="notif-logo"></div>
+            <span class="notif-title">MY BANK</span>
+        </div>
+        <div class="notif-body">
+            <span id="notif-amount" class="notif-amount-bold">0</span> has been credited to your account.
         </div>
     </div>
 
@@ -275,7 +304,6 @@
         
         <div class="carousel-wrapper" id="carouselWrapper">
             <div class="carousel-3d" id="carousel">
-                
                 <div class="bank-card card-1">
                     <div class="card-top">
                         <span class="card-brand">ADSBank</span>
@@ -350,7 +378,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
         
@@ -392,7 +419,7 @@
         const termDisp = document.getElementById('termDisp');
         const toggleBtn = document.getElementById('toggleBtn');
         const notification = document.getElementById('notification');
-        const notifText = document.getElementById('notif-text');
+        const notifAmountText = document.getElementById('notif-amount');
         const balanceElements = document.querySelectorAll('.balance-val');
 
         // -- Sliders Logic --
@@ -431,13 +458,13 @@
                 });
 
                 // Показуємо пуш-сповіщення
-                notifText.innerText = `Amount added: $${amount.toLocaleString()}`;
+                notifAmountText.innerText = amount.toLocaleString();
                 notification.classList.add('show');
 
-                // Ховаємо сповіщення через 3 секунди
+                // Ховаємо сповіщення рівно через 1 секунду
                 setTimeout(() => {
                     notification.classList.remove('show');
-                }, 3000);
+                }, 1000);
 
             }, 300);
         }
@@ -456,8 +483,6 @@
 
         carouselWrapper.addEventListener('touchmove', (e) => {
             if (!isDragging) return;
-            // Можна додати слідкування за пальцем в реальному часі, 
-            // але для простоти обробляємо тільки touchend
         }, { passive: true });
 
         carouselWrapper.addEventListener('touchend', (e) => {
@@ -467,13 +492,10 @@
             const endX = e.changedTouches[0].clientX;
             const diffX = startX - endX;
 
-            // Поріг свайпу (мінімальна відстань в пікселях)
             if (Math.abs(diffX) > 40) {
                 if (diffX > 0) {
-                    // Свайп вліво (наступна картка)
                     currentRotation -= 120;
                 } else {
-                    // Свайп вправо (попередня картка)
                     currentRotation += 120;
                 }
                 carousel.style.transform = `rotateY(${currentRotation}deg)`;
@@ -481,7 +503,7 @@
             }
         });
 
-        // Додатково: підтримка миші для тестування на ПК
+        // Підтримка миші
         carouselWrapper.addEventListener('mousedown', (e) => {
             startX = e.clientX;
             isDragging = true;
