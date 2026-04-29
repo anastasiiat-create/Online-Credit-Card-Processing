@@ -311,11 +311,9 @@
 
                 notifAmountText.innerText = amount.toLocaleString();
                 notification.classList.add('show');
-
-                // Notification stays for exactly 1 second as requested
-                setTimeout(() => {
-                    notification.classList.remove('show');
-                }, 1000);
+                
+                // Таймер автоприховування повністю видалено.
+                // Сповіщення буде висіти, поки користувач не змінить суму/термін або не натисне на картку.
             }, 300);
         }
 
